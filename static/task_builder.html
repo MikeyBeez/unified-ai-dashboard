@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Builder - AI Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, monospace;
+            background: #0a0a0a;
+            color: #e0e0e0;
+            padding: 20px;
+        }
+        
+        .builder-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            font-size: 32px;
+            color: #00ff88;
+            margin-bottom: 30px;
+        }
+        
+        .form-grid {
+            display: grid;
+            gap: 20px;
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 12px;
+            border: 1px solid #333;
+        }
+        
+        .form-group {
+            display: grid;
+            gap: 10px;
+        }
+        
+        label {
+            font-weight: bold;
+            color: #00aaff;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        input, select, textarea {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            color: #e0e0e0;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #00ff88;
+        }
+        
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+        
+        .priority-selector {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+        
+        .priority-option {
+            background: #0a0a0a;
+            border: 2px solid #333;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+        
+        .priority-option:hover {
+            border-color: #00ff88;
+        }
+        
+        .priority-option.selected {
+            background: #00ff8820;
+            border-color: #00ff88;
+        }
+        
+        .priority-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .priority-label {
+            font-size: 14px;
+            color: #888;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 16px;
+        }
+        
+        .btn-primary {
+            background: #00ff88;
+            color: #000;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,255,136,0.3);
+        }
+        
+        .btn-secondary {
+            background: #333;
+            color: #e0e0e0;
+        }
+        
+        .btn-secondary:hover {
+            background: #444;
+        }
+        
+        .task-preview {
+            background: #0a0a0a;
+            border: 1px solid #333;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+        
+        .preview-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #00ff88;
+        }
+        
+        .preview-content {
+            font-family: monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            color: #ccc;
+        }
+        
+        .success-message {
+            background: #00ff8820;
+            border: 1px solid #00ff88;
+            color: #00ff88;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .template-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .template-card {
+            background: #1a1a1a;
+            border: 1px solid #333;
+            padding: 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        
+        .template-card:hover {
+            border-color: #00ff88;
+            transform: translateY(-2px);
+        }
+        
+        .template-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+        
+        .template-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .template-desc {
+            font-size: 12px;
+            color: #888;
+        }
+    </style>
+</head>
+<body>
+    <div class="builder-container">
+        <h1>Task Builder</h1>
+        
+        <div class="success-message" id="successMessage">
+            Task created successfully!
+        </div>
+        
+        <div class="template-grid">
+            <div class="template-card" onclick="loadTemplate('command')">
+                <div class="template-icon">💻</div>
+                <div class="template-name">System Command</div>
+                <div class="template-desc">Run shell commands</div>
+            </div>
+            <div class="template-card" onclick="loadTemplate('python')">
+                <div class="template-icon">🐍</div>
+                <div class="template-name">Python Script</div>
+                <div class="template-desc">Execute Python code</div>
+            </div>
+            <div class="template-card" onclick="loadTemplate('file')">
+                <div class="template-icon">📁</div>
+                <div class="template-name">File Operation</div>
+                <div class="template-desc">Create/edit files</div>
+            </div>
+            <div class="template-card" onclick="loadTemplate('api')">
+                <div class="template-icon">🌐</div>
+                <div class="template-name">API Request</div>
+                <div class="template-desc">HTTP requests</div>
+            </div>
+        </div>
+        
+        <form id="taskForm" class="form-grid">
+            <div class="form-group">
+                <label for="description">Task Description</label>
+                <input type="text" id="description" name="description" 
+                       placeholder="What should this task do?" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="type">Task Type</label>
+                <select id="type" name="type" onchange="updateFormFields()">
+                    <option value="generation">Generation</option>
+                    <option value="analysis">Analysis</option>
+                    <option value="transformation">Transformation</option>
+                    <option value="orchestration">Orchestration</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label>Priority</label>
+                <div class="priority-selector">
+                    <div class="priority-option" onclick="selectPriority(1, this)">
+                        <div class="priority-value">1-3</div>
+                        <div class="priority-label">Batch</div>
+                    </div>
+                    <div class="priority-option selected" onclick="selectPriority(5, this)">
+                        <div class="priority-value">4-6</div>
+                        <div class="priority-label">Normal</div>
+                    </div>
+                    <div class="priority-option" onclick="selectPriority(9, this)">
+                        <div class="priority-value">7-9</div>
+                        <div class="priority-label">Urgent</div>
+                    </div>
+                </div>
+                <input type="hidden" id="priority" name="priority" value="5">
+            </div>
+            
+            <div id="commandFields" class="form-group">
+                <label for="command">Command</label>
+                <input type="text" id="command" name="command" placeholder="ls, echo, python, etc.">
+                
+                <label for="args">Arguments (one per line)</label>
+                <textarea id="args" name="args" placeholder="-la
+/Users/bard/Code"></textarea>
+                
+                <label for="working_directory">Working Directory (optional)</label>
+                <input type="text" id="working_directory" name="working_directory" 
+                       placeholder="/Users/bard/Code">
+            </div>
+            
+            <div id="codeFields" class="form-group" style="display: none;">
+                <label for="code">Code</label>
+                <textarea id="code" name="code" rows="10" 
+                          placeholder="# Python code here
+print('Hello, World!'))"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="timeout">Timeout (seconds)</label>
+                <input type="number" id="timeout" name="timeout" value="300" min="1" max="3600">
+            </div>
+            
+            <div class="task-preview">
+                <div class="preview-title">Task Preview</div>
+                <pre class="preview-content" id="taskPreview">{}</pre>
+            </div>
+            
+            <div class="button-group">
+                <button type="submit" class="btn btn-primary">Create Task</button>
+                <button type="button" class="btn btn-secondary" onclick="resetForm()">Reset</button>
+            </div>
+        </form>
+    </div>
+    
+    <script>
+        let selectedPriority = 5;
+        
+        function selectPriority(value, element) {
+            selectedPriority = value;
+            document.getElementById('priority').value = value;
+            
+            // Update UI
+            document.querySelectorAll('.priority-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            
+            updatePreview();
+        }
+        
+        function updateFormFields() {
+            const type = document.getElementById('type').value;
+            // For now, keep command fields visible for all types
+            updatePreview();
+        }
+        
+        function loadTemplate(template) {
+            switch(template) {
+                case 'command':
+                    document.getElementById('description').value = 'Execute system command';
+                    document.getElementById('command').value = 'ls';
+                    document.getElementById('args').value = '-la';
+                    break;
+                case 'python':
+                    document.getElementById('description').value = 'Run Python script';
+                    document.getElementById('command').value = 'python';
+                    document.getElementById('args').value = '-c\nprint("Hello from Python!")';
+                    break;
+                case 'file':
+                    document.getElementById('description').value = 'Create new file';
+                    document.getElementById('command').value = 'touch';
+                    document.getElementById('args').value = 'newfile.txt';
+                    break;
+                case 'api':
+                    document.getElementById('description').value = 'Make API request';
+                    document.getElementById('command').value = 'curl';
+                    document.getElementById('args').value = '-X GET\nhttp://localhost:8100/health';
+                    break;
+            }
+            updatePreview();
+        }
+        
+        function updatePreview() {
+            const formData = new FormData(document.getElementById('taskForm'));
+            const args = formData.get('args').split('\n').filter(arg => arg.trim());
+            
+            const task = {
+                type: formData.get('type'),
+                description: formData.get('description'),
+                parameters: {
+                    command: formData.get('command'),
+                    args: args,
+                    capture_output: true,
+                    timeout_seconds: parseInt(formData.get('timeout'))
+                },
+                priority: parseInt(formData.get('priority'))
+            };
+            
+            if (formData.get('working_directory')) {
+                task.parameters.working_directory = formData.get('working_directory');
+            }
+            
+            document.getElementById('taskPreview').textContent = JSON.stringify(task, null, 2);
+        }
+        
+        async function createTask(event) {
+            event.preventDefault();
+            
+            const formData = new FormData(event.target);
+            const args = formData.get('args').split('\n').filter(arg => arg.trim());
+            
+            const task = {
+                type: formData.get('type'),
+                description: formData.get('description'),
+                parameters: {
+                    command: formData.get('command'),
+                    args: args,
+                    capture_output: true,
+                    timeout_seconds: parseInt(formData.get('timeout'))
+                },
+                priority: parseInt(formData.get('priority'))
+            };
+            
+            if (formData.get('working_directory')) {
+                task.parameters.working_directory = formData.get('working_directory');
+            }
+            
+            try {
+                const response = await fetch('/api/nexus/tasks', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(task)
+                });
+                
+                if (response.ok) {
+                    const result = await response.json();
+                    console.log('Task created:', result);
+                    
+                    // Show success message
+                    document.getElementById('successMessage').style.display = 'block';
+                    setTimeout(() => {
+                        document.getElementById('successMessage').style.display = 'none';
+                    }, 3000);
+                    
+                    // Optionally redirect to dashboard
+                    setTimeout(() => {
+                        if (confirm('View task in dashboard?')) {
+                            window.location.href = '/dashboard#task-' + result.id;
+                        }
+                    }, 500);
+                } else {
+                    alert('Failed to create task');
+                }
+            } catch (error) {
+                console.error('Error creating task:', error);
+                alert('Error creating task');
+            }
+        }
+        
+        function resetForm() {
+            document.getElementById('taskForm').reset();
+            selectedPriority = 5;
+            document.getElementById('priority').value = 5;
+            document.querySelectorAll('.priority-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            document.querySelectorAll('.priority-option')[1].classList.add('selected');
+            updatePreview();
+        }
+        
+        // Set up event listeners
+        document.getElementById('taskForm').addEventListener('submit', createTask);
+        document.getElementById('taskForm').addEventListener('input', updatePreview);
+        
+        // Initial preview
+        updatePreview();
+    </script>
+</body>
+</html>
